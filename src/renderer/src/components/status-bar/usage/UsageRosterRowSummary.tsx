@@ -1,9 +1,11 @@
 import React from 'react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { formatPrepaidBalanceSummary } from '../../../../../shared/agent-usage/display/prepaid-balance-format'
 import {
+  getHeadlinePoolLabel,
   getTopScopedSection,
   getUrgentScopedSection,
   getUsageHeadlineSection,
@@ -84,6 +86,7 @@ export function UsageRosterRowSummary({
     )
   }
   const scoped = getUrgentScopedSection(p, t)
+  const poolLabel = getHeadlinePoolLabel(p, headline)
   // Why: a nearly spent headline needs its own reset more than a scoped flag the Detailed line repeats.
   const showScoped = scoped !== null && getUsageHealthTone(headline.window.usedPercent) !== 'urgent'
   const resetsAt = validResetAt(headline.window.resetsAt)
@@ -93,27 +96,32 @@ export function UsageRosterRowSummary({
       : (formatLocalizedResetDuration(resetsAt, now, intlLocale) ??
         t('auto.components.status.bar.InlineUsageBars.now', 'now'))
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-2">
+    <span className={cn('ml-auto flex items-center gap-2', poolLabel ? 'min-w-0' : 'shrink-0')}>
       {showScoped && scoped ? (
         <ScopedUsageFlag p={p} section={scoped} display={display} />
       ) : resetLabel ? (
         <span
           data-usage-reset
           aria-label={formatResetsInCaption(resetsAt, now, intlLocale, t) ?? undefined}
-          className="text-[11px] text-muted-foreground @max-[340px]:hidden"
+          className="shrink-0 text-[11px] text-muted-foreground @max-[340px]:hidden"
         >
           {resetLabel}
         </span>
       ) : null}
+      {poolLabel && (
+        <span title={poolLabel} className="max-w-28 truncate text-2xs text-muted-foreground">
+          {poolLabel}
+        </span>
+      )}
       <UsageBar
         usedPercent={headline.window.usedPercent}
         display={display}
-        className="h-[5px] w-[30px]"
+        className="h-[5px] w-[30px] shrink-0"
       />
       <UsageValue
         usedPercent={headline.window.usedPercent}
         display={display}
-        className="w-9 text-right text-[12px] font-medium"
+        className="w-9 shrink-0 text-right text-[12px] font-medium"
       />
     </span>
   )

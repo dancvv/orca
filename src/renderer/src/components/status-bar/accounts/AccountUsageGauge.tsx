@@ -3,7 +3,12 @@ import { useAppStore } from '../../../store'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { useTranslate } from '@/i18n/use-translate'
-import { getTightestUsageSection, usedSections } from '../usage/usage-headline-sections'
+import { cn } from '@/lib/class-names'
+import {
+  getHeadlinePoolLabel,
+  getTightestUsageSection,
+  usedSections
+} from '../usage/usage-headline-sections'
 import { getUsageRosterRowState } from '../usage/usage-roster-row-state'
 import { isClaudeUsageWaitingForClaude } from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { formatUsagePercentageLabel } from '../usage/usage-percentage-label'
@@ -67,12 +72,23 @@ export function AccountUsageGauge({
       </span>
     )
   }
+  const poolLabel = getHeadlinePoolLabel(limits, headline)
+  const percentageLabel = formatUsagePercentageLabel(headline.window.usedPercent, display, t)
   return (
     <div
       role="img"
-      aria-label={formatUsagePercentageLabel(headline.window.usedPercent, display, t)}
-      className={`flex items-center justify-end gap-2 ${isFetching ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+      aria-label={poolLabel ? `${poolLabel}: ${percentageLabel}` : percentageLabel}
+      className={cn(
+        'flex items-center justify-end',
+        poolLabel ? 'gap-1' : 'gap-2',
+        isFetching && 'animate-pulse motion-reduce:animate-none'
+      )}
     >
+      {poolLabel && (
+        <span title={poolLabel} className="truncate text-2xs text-muted-foreground">
+          {poolLabel}
+        </span>
+      )}
       {/* Why health: account rows only render inside a provider's details card. */}
       <UsageBar
         usedPercent={headline.window.usedPercent}
@@ -83,7 +99,7 @@ export function AccountUsageGauge({
       <UsageValue
         usedPercent={headline.window.usedPercent}
         display={display}
-        className="w-9 text-right text-xs font-medium"
+        className="w-9 shrink-0 text-right text-xs font-medium"
       />
     </div>
   )

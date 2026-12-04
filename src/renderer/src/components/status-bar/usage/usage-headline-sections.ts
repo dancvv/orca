@@ -11,6 +11,7 @@ import type {
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { clampUsedPercent } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import {
+  formatPoolGroupLabel,
   isGroupedUsagePool,
   type PoolGroupLabelIndex
 } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
@@ -20,6 +21,12 @@ import { USAGE_URGENT_PERCENT } from './usage-health-tone'
 import { formatPoolRosterLabel } from './usage-pool-label'
 
 export type UsageSection = { label: string; window: RateLimitWindow }
+
+export function getHeadlinePoolLabel(p: ProviderRateLimits, headline: UsageSection): string | null {
+  return p.provider === 'antigravity' && isGroupedUsagePool(headline.window)
+    ? formatPoolGroupLabel(headline.window.group, p.buckets ?? [])
+    : null
+}
 
 // Drop null and missing windows from partial/rehydrated snapshots before reading percentages.
 export function usedSections(p: ProviderRateLimits, t?: Translate): UsageSection[] {
